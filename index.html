@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de IP – Unidad Educativa Hispano América</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+  <!-- Animated background -->
+  <div class="bg-grid"></div>
+  <div class="bg-particles" id="particles"></div>
+
+  <div class="app-wrapper">
+
+    <!-- ══════════════════════════ HEADER ══════════════════════════ -->
+    <header class="app-header">
+      <div class="header-logo">
+        <div class="logo-shield">
+          <i data-lucide="shield-check"></i>
+        </div>
+      </div>
+      <div class="header-text">
+        <div class="header-school">UNIDAD EDUCATIVA HISPANO AMÉRICA</div>
+        <div class="header-title">GENERADOR DE IP</div>
+      </div>
+      <div class="header-icon-right">
+        <i data-lucide="network"></i>
+      </div>
+    </header>
+
+    <!-- ══════════════════════════ TOP PANELS ══════════════════════════ -->
+    <div class="top-panels">
+
+      <!-- ── Panel CLASES DE IP ── -->
+      <div class="panel panel-clases">
+        <div class="panel-header">
+          <i data-lucide="layers"></i>
+          <span>CLASES DE IP</span>
+        </div>
+        <p class="panel-sub">Seleccione una clase de IP</p>
+
+        <div class="class-buttons">
+          <button class="btn-class" data-class="A" onclick="selectClass('A')">
+            <span class="class-dot"></span>Clase A
+          </button>
+          <button class="btn-class" data-class="B" onclick="selectClass('B')">
+            <span class="class-dot"></span>Clase B
+          </button>
+          <button class="btn-class" data-class="C" onclick="selectClass('C')">
+            <span class="class-dot"></span>Clase C
+          </button>
+        </div>
+
+        <button class="btn-confirmar-clase" id="btnConfirmarClase" onclick="confirmarClase()" disabled>
+          <i data-lucide="lock"></i>
+          <span id="btnConfirmarClaseText">Seleccione una clase</span>
+        </button>
+
+        <div class="rango-section">
+          <p class="panel-sub">Rango de IP</p>
+          <div class="rango-fields">
+            <div class="field-group">
+              <label>Rango IP inicio</label>
+              <input type="text" id="rangoStart" readonly class="input-rango" />
+            </div>
+            <div class="rango-arrow"><i data-lucide="arrow-right"></i></div>
+            <div class="field-group">
+              <label>Rango IP fin</label>
+              <input type="text" id="rangoEnd" readonly class="input-rango" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Panel CONFIGURACIÓN ── -->
+      <div class="panel panel-config">
+        <div class="panel-header">
+          <i data-lucide="settings-2"></i>
+          <span>CONFIGURACIÓN</span>
+        </div>
+        <p class="panel-sub">Ingrese la IP</p>
+
+        <div class="ip-entry">
+          <input type="text" id="ip1" maxlength="3" class="ip-octet" placeholder="0" oninput="autoTab(this,'ip2')" />
+          <span class="ip-dot">.</span>
+          <input type="text" id="ip2" maxlength="3" class="ip-octet" placeholder="0" oninput="autoTab(this,'ip3')" />
+          <span class="ip-dot">.</span>
+          <input type="text" id="ip3" maxlength="3" class="ip-octet" placeholder="0" oninput="autoTab(this,'ip4')" />
+          <span class="ip-dot">.</span>
+          <input type="text" id="ip4" maxlength="3" class="ip-octet" placeholder="0" />
+          <button class="btn-action btn-validar" onclick="validarIP()">
+            <i data-lucide="check-circle-2"></i> Validar
+          </button>
+        </div>
+
+        <div class="gen-row">
+          <label class="gen-label">¿Cuántas subredes desea generar?</label>
+          <div class="gen-controls">
+            <i data-lucide="calculator" class="calc-icon"></i>
+            <input type="number" id="cantidadIP" min="1" max="65534" class="input-cantidad" placeholder="1" />
+            <button class="btn-action btn-generar" onclick="generarIPs()">
+              <i data-lucide="cpu"></i> Generar
+            </button>
+            <button class="btn-action btn-limpiar" onclick="limpiarTodo()">
+              <i data-lucide="trash-2"></i> Limpiar
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Status message -->
+        <div class="status-msg" id="statusMsg"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════ RESULTADOS DEL SUBNETEO ══════════════════════════ -->
+    <div class="panel panel-resultados">
+      <div class="panel-header">
+        <i data-lucide="git-branch"></i>
+        <span>RESULTADOS DEL SUBNETEO</span>
+      </div>
+
+      <div class="resultados-layout">
+
+        <!-- Left summary cards -->
+        <div class="summary-cards">
+          <div class="summary-card">
+            <div class="card-icon"><i data-lucide="monitor"></i></div>
+            <div class="card-content">
+              <span class="card-label">Dirección IP ingresada</span>
+              <span class="card-value" id="resIP">—</span>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="card-icon"><i data-lucide="users"></i></div>
+            <div class="card-content">
+              <span class="card-label">Número de Hosts</span>
+              <span class="card-value" id="resHosts">—</span>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="card-icon"><i data-lucide="arrow-up-down"></i></div>
+            <div class="card-content">
+              <span class="card-label">Salto de red</span>
+              <span class="card-value" id="resSalto">—</span>
+            </div>
+          </div>
+          <button class="btn-salir" onclick="limpiarTodo()">
+            <i data-lucide="power"></i> Salir / Limpiar
+          </button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+          <table class="results-table" id="resultsTable">
+            <thead>
+              <tr>
+                <th><i data-lucide="hash"></i> #</th>
+                <th><i data-lucide="globe"></i> Dirección IP</th>
+                <th><i data-lucide="grid-3x3"></i> Máscara de Subred</th>
+                <th><i data-lucide="chevrons-right"></i> Primera IP</th>
+                <th><i data-lucide="chevrons-left"></i> Última IP</th>
+                <th><i data-lucide="radio"></i> Broadcast</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr class="empty-row">
+                <td colspan="6">
+                  <i data-lucide="inbox"></i>
+                  <span>Configure los parámetros y presione <strong>Generar</strong></span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /app-wrapper -->
+
+  <script src="script.js"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>
